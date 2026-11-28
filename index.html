@@ -185,7 +185,7 @@
   <h3 class="center" id="encoders">Generalization to other foundation encoders</h3>
   <p class="narrow">
     We replace the frozen DINOv3-B/16 with three other frozen foundation encoders and rerun the full pipeline with all other settings unchanged.
-    DINOv2-B/14 is a self-supervised vision transformer, SAM2 Hiera-B+ is the image encoder of the SAM2 segmentation model, and MedSigLIP is a medical vision–language encoder that reads 448 px images.
+    DINOv2-B/14 is a self-supervised vision transformer, SAM2 Hiera-B+ is the image encoder of the SAM2 segmentation model, and MedSigLIP is a medical vision-language encoder.
   </p>
   <ul class="narrow takeaways">
     <li>With every encoder on every dataset, the logit sum over layers beats the best single layer by up to <b>6.1</b> points, with one tie (SAM2 on PBC).</li>
