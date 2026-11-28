@@ -70,10 +70,10 @@ def main():
         print(f"\ndifferential on the concept basis ({spec.classes[p]} vs {spec.classes[q]})")
         print("  axis  evidence(pred)  evidence(runner-up)   margin  position")
         for j in range(len(s["axis_margin"])):
-            print(f"  {j + 1:4d} {s['axis_evidence_pred'][j]:15.3f} {s['axis_evidence_runner_up'][j]:20.3f} "
+            print(f"  {j:4d} {s['axis_evidence_pred'][j]:15.3f} {s['axis_evidence_runner_up'][j]:20.3f} "
                   f"{s['axis_margin'][j]:+8.3f} {s['positions'][j]:+9.3f}")
         print(f"  check: sum of axis margins + bias difference - logit margin = {s['axis_sum_check']:.2e}"
-              f" (deciding axis {s['deciding_axis'] + 1})")
+              f" (deciding axis {s['deciding_axis']})")
     if a.save_maps:
         from PIL import Image
         out = Path(a.out)
@@ -85,7 +85,7 @@ def main():
         if basis is not None:
             j = s["deciding_axis"]
             img = overlay(stored, margin_map(r, j), signed=True)
-            Image.fromarray((img * 255).astype("uint8")).save(out / f"{stem}_margin_map_axis{j + 1}.png")
+            Image.fromarray((img * 255).astype("uint8")).save(out / f"{stem}_margin_map_axis{j}.png")
         (out / f"{stem}.json").write_text(json.dumps(s, indent=1))
         print(f"\nsaved maps and numbers to {out}")
 
