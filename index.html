@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DDxBasis: Explaining Frozen Foundation Encoder-based Medical Classification by Exact Differential Diagnosis</title>
+  <meta name="description" content="DDxBasis explains a medical image classifier on a frozen foundation encoder as a differential diagnosis, with a reproducible concept basis that splits each decision exactly.">
+  <meta property="og:title" content="DDxBasis: Exact Differential Diagnosis for Medical Image Classification">
+  <meta property="og:description" content="Explaining frozen foundation encoder-based medical classification by exact differential diagnosis.">
+  <meta property="og:image" content="static/images/fig_teaser_combined.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="container narrow center">
+    <h1 class="title"><span class="method">DDxBasis</span>: Explaining Frozen Foundation Encoder-based Medical Classification by Exact Differential Diagnosis</h1>
+    <p class="authors">
+      <span>Luojie Huang</span>,&nbsp;
+      <span>Gregory N. McKay</span>,&nbsp;
+      <span>Nicholas J. Durr<sup>*</sup></span>
+    </p>
+    <p class="affil">Department of Biomedical Engineering, Johns Hopkins University</p>
+    <p class="affil small"><sup>*</sup>Corresponding author</p>
+    <div class="buttons">
+      <a class="btn" href="https://arxiv.org/pdf/2611.33358" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v6h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        Paper</a>
+      <a class="btn" href="https://arxiv.org/abs/2611.33358" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 12 4l8 16M7.5 13h9" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        arXiv</a>
+      <!-- CODE: replace href="#" with the code repository URL and remove class "disabled" -->
+      <a class="btn disabled" href="#" aria-disabled="true" title="Coming soon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        Code (soon)</a>
+      <a class="btn" href="#bibtex">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        BibTeX</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="container">
+  <figure class="teaser">
+    <a href="static/images/fig_teaser_combined.png" target="_blank" rel="noopener">
+      <img src="static/images/fig_teaser_combined.png" alt="Differential diagnosis from DDxBasis on a chest film and a skin lesion: pertinent findings per axis, pole names from medical vision-language models, and counterfactual edits toward the alternative diagnosis.">
+    </a>
+    <figcaption>
+      <b>Differential diagnosis from DDxBasis.</b>
+      A chest film called effusion (left) and a skin lesion called benign keratosis (BKL) against actinic keratosis (AKIEC) (right).
+      (1a, 2a) Pertinent findings. Each axis places the case among the class distributions, and its evidence sums exactly to the decision margin.
+      (1b, 2b) Pole naming with medical vision–language models.
+      (1c, 2c) Counterfactual edits toward the alternative, classified again until the prediction flips.
+    </figcaption>
+  </figure>
+</section>
+
+<section class="container narrow" id="abstract">
+  <h2>Abstract</h2>
+  <p>
+    In differential diagnosis (DDx), a clinician explains a diagnosis by the few findings that separate it from the alternatives.
+    Medical image classifiers cannot yet explain themselves this way.
+    Existing explanations are either faithful but spread over hundreds of concepts, or compact but leave part of each decision unexplained.
+    We present DDxBasis, which explains a classifier on a frozen foundation encoder as a differential diagnosis in three steps.
+    First, a concept bottleneck reads all patch tokens at every encoder layer using gated, second-order slot attention.
+    A concept basis then regroups the concepts into two-pole axes, each a differential between groups of diagnoses.
+    Finally, we read a differential diagnosis from each axis through the typical presentation of its poles, the pertinent findings of the case, and counterfactual edits of borderline cases.
+    Across five medical datasets, DDxBasis is the most accurate frozen-encoder model and close to the best published domain-specific results.
+    Because every concept adds its own evidence, its reproducible concept basis splits each decision exactly, at no cost in accuracy.
+    Without ordered stage or concept labels, the axes recover cell lineages and rare subtypes, agree with dermatologists' structure annotations, and expose planted and real shortcuts.
+  </p>
+</section>
+
+<section class="container" id="highlights">
+  <div class="cards">
+    <div class="card">
+      <h3>Accurate</h3>
+      <div class="stat">5 / 5</div>
+      <div class="stat-label">datasets where DDxBasis is the most accurate frozen-encoder model</div>
+      <ul>
+        <li><b>86.1</b> skin, <b>99.4</b> PBC, <b>80.6</b> BMC balanced accuracy</li>
+        <li><b>+9.3</b> points over the 12-layer linear probe on skin</li>
+        <li>BMC <b>80.6</b> vs <b>71.4–75.7</b> for published domain-specific models</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Exact</h3>
+      <div class="stat">144 → 4–6</div>
+      <div class="stat-label">concepts regrouped into two-pole axes whose evidence sums exactly to the decision margin</div>
+      <ul>
+        <li><b>1.0–2.7</b> axes decide a case on average</li>
+        <li><b>No cost</b> in accuracy and <b>no residual</b> left unexplained</li>
+        <li>Axes match across seeds at <b>0.85–0.99</b></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Discovers</h3>
+      <div class="stat">ρ = 0.87</div>
+      <div class="stat-label">maturation order on PBC, learned without stage labels</div>
+      <ul>
+        <li>Hairy cells, outnumbered <b>64:1</b> and merged into lymphocytes, still separated at AUROC <b>0.81</b></li>
+        <li>Planted shortcut: <b>83%</b> of its evidence lands on one pole, and removing that axis gives <b>+19.9</b> points</li>
+        <li>Axes predict dermatologists' structure marks better than the diagnosis label (AUROC <b>0.69</b> vs <b>0.58</b>)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="container" id="method">
+  <h2 class="center">Method</h2>
+  <figure>
+    <a href="static/images/fig_pipeline.png" target="_blank" rel="noopener">
+      <img src="static/images/fig_pipeline.png" alt="Overview of DDxBasis: gated slots on every encoder layer detect concepts, a two-pole basis regroups them into axes whose evidence sums exactly to the logits, and each axis is read through pole atlases, margin maps and counterfactual edits.">
+    </a>
+    <figcaption>
+      <b>Overview of DDxBasis</b> on a PBC band neutrophil.
+      Gated slots on every layer of a frozen encoder detect concepts. A two-pole basis regroups them into axes whose evidence sums exactly to the logits.
+      Each axis is read through (a) pole atlases with names from vision–language models, (b) its margin map, position and margin, and (c) counterfactual edits toward the alternative.
+    </figcaption>
+  </figure>
+  <div class="narrow steps">
+    <p><b>1. Concept bottleneck.</b> At every layer of a frozen foundation encoder, gated second-order slot attention reads all patch tokens into concepts. Each layer votes with its own head, and a plain sum of the layer logits gives the decision.</p>
+    <p><b>2. Concept basis.</b> The concepts are regrouped into a few two-pole axes. Each axis is a differential between groups of diagnoses, and because every concept adds its own evidence, the axis evidence sums exactly to the decision margin.</p>
+    <p><b>3. Reading a differential diagnosis.</b> Each axis is read through the typical presentation of its poles, the pertinent findings of the case, and counterfactual edits of borderline cases toward the alternative diagnosis.</p>
+  </div>
+</section>
+
+<section class="container" id="results">
+  <h2 class="center">Results</h2>
+
+  <h3 class="center">Classification accuracy on five medical tasks</h3>
+  <p class="narrow note">
+    Skin is ISIC 2018 Task 3 (7 classes), PBC and BMC are stained blood and bone-marrow smears (8 and 21 classes), OBM is a private stain-free white blood cell dataset (5 classes), and Chest is NIH ChestX-ray14 (14 findings, multi-label).
+    Mean test balanced accuracy over 3 seeds (macro AUROC for chest), ± s.d. over seeds. Best in bold, second underlined.
+  </p>
+  <div class="table-wrap">
+  <table class="results">
+    <thead>
+      <tr><th>Method</th><th>Skin</th><th>PBC</th><th>OBM</th><th>BMC</th><th>Chest</th></tr>
+    </thead>
+    <tbody>
+      <tr class="group"><td colspan="6">Frozen readout</td></tr>
+      <tr><td>Linear probe, last layer</td><td>71.1<s>±0.2</s></td><td>96.6<s>±0.1</s></td><td>62.5<s>±0.3</s></td><td>59.4<s>±0.2</s></td><td>75.2<s>±0.0</s></td></tr>
+      <tr><td>Linear probe, 12-layer vote</td><td>76.8<s>±0.1</s></td><td>98.3<s>±0.0</s></td><td>69.8<s>±0.3</s></td><td>69.8<s>±0.3</s></td><td>76.8<s>±0.3</s></td></tr>
+      <tr><td>Attentive probe (ICML'24)</td><td>76.4<s>±0.4</s></td><td>98.3<s>±0.1</s></td><td>68.5<s>±0.6</s></td><td>70.1<s>±1.1</s></td><td>79.2<s>±0.2</s></td></tr>
+      <tr><td>Head2Toe (ICML'22)</td><td>75.2<s>±0.5</s></td><td>97.6<s>±0.3</s></td><td>72.7<s>±0.3</s></td><td>65.5<s>±0.7</s></td><td>77.4<s>±0.4</s></td></tr>
+      <tr class="group"><td colspan="6">Prototype / compact head</td></tr>
+      <tr><td>PNP (CVPR'25)</td><td>73.8<s>±0.3</s></td><td>97.9<s>±0.2</s></td><td>67.7<s>±0.4</s></td><td>71.4<s>±0.4</s></td><td>61.0<s>±0.7</s><sup>‡</sup></td></tr>
+      <tr><td>PIP-Net (CVPR'23)</td><td>69.6<s>±0.7</s></td><td>97.9<s>±0.1</s></td><td>68.9<s>±0.7</s></td><td>66.5<s>±0.4</s></td><td>75.2<s>±0.3</s></td></tr>
+      <tr><td>MCPNet<sup>*</sup> (CVPR'24)</td><td>70.2<s>±0.2</s></td><td>98.9<s>±0.2</s></td><td>74.8<s>±0.4</s></td><td>73.2<s>±0.6</s></td><td>61.4<s>±1.3</s><sup>‡</sup></td></tr>
+      <tr><td>ProtoViT<sup>*</sup> (NeurIPS'24)</td><td>76.6<s>±0.4</s></td><td><u>99.3</u><s>±0.2</s></td><td><u>77.7</u><s>±0.8</s></td><td><u>76.2</u><s>±0.5</s></td><td>78.0<s>±0.4</s></td></tr>
+      <tr class="group"><td colspan="6">Text-defined concepts</td></tr>
+      <tr><td>LF-CBM<sup>†</sup> (ICLR'23)</td><td>65.5<s>±0.6</s></td><td>93.6<s>±0.1</s></td><td>47.0<s>±0.2</s></td><td>50.6<s>±1.3</s></td><td>79.7<s>±0.5</s></td></tr>
+      <tr><td>PCBM-h<sup>†</sup> (ICLR'23)</td><td>77.9<s>±0.4</s></td><td>97.6<s>±0.1</s></td><td>60.4<s>±0.3</s></td><td>67.3<s>±0.6</s></td><td><u>80.2</u><s>±0.6</s></td></tr>
+      <tr><td>Explicd<sup>†</sup> (MICCAI'24)</td><td>76.1<s>±0.2</s></td><td>98.4<s>±0.3</s></td><td>66.4<s>±0.4</s></td><td>74.3<s>±0.3</s></td><td>75.6<s>±0.2</s><sup>‡</sup></td></tr>
+      <tr class="group"><td colspan="6">Learned concepts</td></tr>
+      <tr><td>DN-CBM<sup>†</sup> (ECCV'24)</td><td>66.5<s>±0.4</s></td><td>96.2<s>±0.1</s></td><td>65.2<s>±0.2</s></td><td>55.5<s>±0.8</s></td><td>79.2<s>±0.3</s></td></tr>
+      <tr><td>BotCL<sup>*</sup> (CVPR'23)</td><td>79.5<s>±0.6</s></td><td>99.1<s>±0.3</s></td><td>77.3<s>±0.7</s></td><td>69.2<s>±1.6</s></td><td>75.3<s>±0.4</s></td></tr>
+      <tr class="sep"><td>Ours (single-layer probe)</td><td><u>80.0</u><s>±0.2</s></td><td>99.0<s>±0.1</s></td><td>73.3<s>±0.3</s></td><td>74.7<s>±0.4</s></td><td><u>80.2</u><s>±0.2</s></td></tr>
+      <tr class="ours"><td><b>DDxBasis (ours)</b></td><td><b>86.1</b><s>±0.2</s></td><td><b>99.4</b><s>±0.0</s></td><td><b>78.6</b><s>±0.3</s></td><td><b>80.6</b><s>±0.3</s></td><td><b>81.3</b><s>±0.0</s></td></tr>
+      <tr class="sota"><td><i>Domain SOTA (own protocols)</i></td><td>85.3–87.5</td><td>98.9–99.0</td><td>—</td><td>71.4–75.7</td><td>82.3–84.4</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="narrow note small">
+    Encoders are frozen DINOv3-B unless marked. <sup>†</sup> frozen MedSigLIP. <sup>*</sup> encoder fine-tuned as in the original paper (MCPNet uses ResNet-50).
+    <sup>‡</sup> multi-label adaptation for chest. Domain SOTA gives the range of the best published results on the same official test sets, each under its own protocol (sources in the paper).
+  </p>
+
+  <h3 class="center">Summing the evidence of all layers beats the best single layer</h3>
+  <figure>
+    <a href="static/images/fig_depth.png" target="_blank" rel="noopener">
+      <img src="static/images/fig_depth.png" alt="Test score per encoder layer on five datasets: each layer's head alone peaks mid-depth, while the running logit sum of layers 1 to k keeps rising above every single layer and above the best baselines." loading="lazy">
+    </a>
+    <figcaption>
+      <b>Accuracy across encoder layers.</b>
+      Test score of each layer's head alone (blue, ring on the peak layer) and of the logit sum of layers 1 to k (orange), against the best frozen probe or layer fusion (dashed) and the best frozen-encoder baseline of any family (dash-dot) in the table above.
+      The best single layer lies mid-depth (layers 6–9), yet no layer holds all cues, and the plain sum of the 12 layers lifts the model above its best layer by 6.1 points on skin, 5.3 on OBM, 5.9 on BMC and 1.1 on chest.
+    </figcaption>
+  </figure>
+
+  <h3 class="center">Maturation axes learned without ordered stage labels</h3>
+  <figure>
+    <a href="static/images/fig_maturation_axes.png" target="_blank" rel="noopener">
+      <img src="static/images/fig_maturation_axes.png" alt="Maturation axes on PBC and BMC: pole atlases, stage densities along the axis, real cells per stage and counterfactual edits along the axis.">
+    </a>
+    <figcaption>
+      <b>Maturation axes on PBC (left) and BMC (right).</b>
+      Each axis orders cells from immature (+) to mature (−) with Spearman ρ = 0.87 and 0.81, although the PBC classifier sees only two merged labels.
+      Shown per dataset are pole atlases with pole maps, stage densities along the axis, one real cell per stage, and counterfactual edits along the maturation axis.
+    </figcaption>
+  </figure>
+
+  <h3 class="center" id="atlases">Axis atlases of the four public datasets</h3>
+  <div class="gallery">
+    <div class="tabs" role="tablist">
+      <button class="tab active" role="tab" data-i="0">Skin</button>
+      <button class="tab" role="tab" data-i="1">PBC</button>
+      <button class="tab" role="tab" data-i="2">BMC</button>
+      <button class="tab" role="tab" data-i="3">Chest</button>
+    </div>
+    <div class="slides">
+      <button class="nav prev" type="button" aria-label="Previous dataset">&#8249;</button>
+      <figure class="slide active">
+        <a href="static/images/atlas_skin.png" target="_blank" rel="noopener"><img src="static/images/atlas_skin.png" alt="Axis atlas of the skin basis (ISIC 2018 Task 3), six axes with MONET pole names." loading="lazy"></a>
+        <figcaption><b>(a) Skin, ISIC 2018 Task 3.</b> Six axes, pole names from MONET.</figcaption>
+      </figure>
+      <figure class="slide">
+        <a href="static/images/atlas_pbc.png" target="_blank" rel="noopener"><img src="static/images/atlas_pbc.png" alt="Axis atlas of the PBC basis, four axes with MedSigLIP pole names." loading="lazy"></a>
+        <figcaption><b>(b) Peripheral blood, PBC.</b> Four axes, pole names from MedSigLIP.</figcaption>
+      </figure>
+      <figure class="slide">
+        <a href="static/images/atlas_bmc.png" target="_blank" rel="noopener"><img src="static/images/atlas_bmc.png" alt="Axis atlas of the BMC basis, six axes with MedSigLIP pole names." loading="lazy"></a>
+        <figcaption><b>(c) Bone marrow, BMC.</b> Six axes, pole names from MedSigLIP.</figcaption>
+      </figure>
+      <figure class="slide">
+        <a href="static/images/atlas_chest.png" target="_blank" rel="noopener"><img src="static/images/atlas_chest.png" alt="Axis atlas of the chest basis (NIH ChestX-ray14), six axes with MedSigLIP pole names." loading="lazy"></a>
+        <figcaption><b>(d) Chest, NIH ChestX-ray14.</b> Six axes, pole names from MedSigLIP.</figcaption>
+      </figure>
+      <button class="nav next" type="button" aria-label="Next dataset">&#8250;</button>
+    </div>
+    <p class="narrow note">
+      Each row is one axis. Each pole shows its two most typical validation images with the pole map (green), its two strongest names (◆ axis descriptor, ▸ verified cue), and the classes its evidence favors (consensus of three seeds).
+      The center gives the axis name (⚑ marks a potential shortcut axis) above the validation densities of up to eight classes along the axis.
+      Every image shown is correctly classified. Click an atlas to open it at full resolution.
+    </p>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <h3>Rare subtypes and expert annotations</h3>
+      <p>
+        On BMC, hairy cells are outnumbered 64 to 1 by lymphocytes. With the two merged during training, a single axis still separates hairy cells at test AUROC 0.81, against 0.86 when they have their own label.
+        On skin, five of the six axes are contrasts that dermatologists draw, and the axis positions predict the dermoscopic structures marked by dermatologists better than the diagnosis label does (AUROC 0.69 vs 0.58).
+      </p>
+      <h3>Shortcuts land on one axis</h3>
+      <p>
+        A green dot planted on skin training images is spread over 12 seed-specific concepts, but one pole of the basis carries 83% of its melanoma evidence and a vision–language model names that pole “a green dot”.
+        Removing that axis raises accuracy on dot-reversed test images by 19.9 points.
+      </p>
+    </div>
+    <figure class="radar">
+      <a href="static/images/fig_basis_radar.png" target="_blank" rel="noopener">
+        <img src="static/images/fig_basis_radar.png" alt="Radar chart comparing the structural properties of DDxBasis with the best of five families of concept bases on skin.">
+      </a>
+      <figcaption>
+        <b>Structural comparison of concept bases.</b> Ours against the best of five families on six properties (skin, 0–1, outward is better).
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="container narrow" id="bibtex">
+  <h2>BibTeX</h2>
+  <div class="bibtex">
+    <button class="copy" type="button" onclick="copyBib(this)">Copy</button>
+<pre id="bib">@article{huang2026ddxbasis,
+  title   = {DDxBasis: Explaining Frozen Foundation Encoder-based Medical
+             Classification by Exact Differential Diagnosis},
+  author  = {Huang, Luojie and McKay, Gregory N. and Durr, Nicholas J.},
+  journal = {arXiv preprint arXiv:2611.33358},
+  year    = {2026}
+}</pre>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container narrow center small">
+    <p>Department of Biomedical Engineering, Johns Hopkins University.</p>
+  </div>
+</footer>
+
+<script>
+function copyBib(btn) {
+  navigator.clipboard.writeText(document.getElementById('bib').innerText).then(function () {
+    btn.textContent = 'Copied';
+    setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+  });
+}
+
+// atlas gallery: tabs + prev/next + arrow keys
+(function () {
+  var tabs = document.querySelectorAll('.gallery .tab');
+  var slides = document.querySelectorAll('.gallery .slide');
+  var cur = 0;
+  function show(i) {
+    cur = (i + slides.length) % slides.length;
+    slides.forEach(function (s, k) { s.classList.toggle('active', k === cur); });
+    tabs.forEach(function (t, k) {
+      t.classList.toggle('active', k === cur);
+      t.setAttribute('aria-selected', k === cur ? 'true' : 'false');
+    });
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { show(+t.dataset.i); }); });
+  document.querySelector('.gallery .prev').addEventListener('click', function () { show(cur - 1); });
+  document.querySelector('.gallery .next').addEventListener('click', function () { show(cur + 1); });
+  document.querySelector('.gallery').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') show(cur - 1);
+    if (e.key === 'ArrowRight') show(cur + 1);
+  });
+  show(0);
+})();
+</script>
+</body>
+</html>
