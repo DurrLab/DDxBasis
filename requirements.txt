@@ -1,0 +1,13 @@
+# Tested with Python 3.11, torch 2.5.1 (CUDA 12.4), torchvision 0.20.1, numpy 2.4, h5py 3.16, Pillow 12.1, scikit-learn 1.8.
+torch>=2.1
+torchvision>=0.16
+numpy
+scipy
+h5py
+Pillow
+PyYAML
+safetensors
+scikit-learn
+matplotlib
+# DINOv3 model code (not on PyPI): pip install git+https://github.com/facebookresearch/dinov3
+# Optional, for notebooks/inference_demo.ipynb: jupyter

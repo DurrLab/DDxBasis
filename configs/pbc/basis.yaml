@@ -1,0 +1,63 @@
+dataset: pbc
+data_root: data/pbc
+encoder_weights: weights/dinov3_vitb16_pretrain_lvd1689m-73cec8be.pth
+encoder_repo: null
+bottleneck_seeds: [42, 43, 44]          # one basis per bottleneck, learned jointly (S = 3)
+bottleneck: outputs/{dataset}/bottleneck_seed{seed}.pt
+cache_dir: outputs/{dataset}/basis_cache/seed{seed}
+out: outputs/{dataset}/basis.pt
+
+cache:
+  batch_size: 256
+  augmented_views: 3                    # training views with the training transform (plus one clean view)
+  train_per_class: 0                    # 0 = all training images, else at most this many per class
+  train_random: 0                       # 0 = all training images, else this many random ones
+
+basis:
+  axes: 4                               # K
+  descriptors: 3                        # anchored descriptor codes (one per anchored edit, rest free)
+  code_dim: 16                          # d of the content codes
+  presences: 1                          # G of the bottleneck
+  residual_tokens: 4                    # free residual tokens (descriptor residual)
+  class_prototypes: 2                   # prototypes per axis and class (0 = none)
+  code_prototypes: 6                    # prototypes per descriptor (per code when class_prototypes is 0)
+  decoder_hidden: 512
+  anchored_edits: [colour, tone, zoom]  # recorded edits the descriptors are anchored to, in order
+  init_weight: 0.5                      # lambda_0, PCA-varimax start of the pole assignment
+  temperature_min: 0.02                 # tau_min, geometric annealing over the first 80% of epochs
+
+train:
+  seed: 0
+  epochs: 150
+  batch_size: 256
+  lr: 1.0e-3                            # one-cycle schedule
+  weight_decay: 1.0e-4
+  code_dropout: 0.1                     # whole codes dropped before the decoder
+  residual_dropout: 0.3                 # whole residual dropped for some images
+  data_on_cpu: false                    # keep the cached training features in host memory
+
+loss:
+  pole: 1.0                             # lambda_pole, coherent poles (L_pole)
+  volume: 5.0                           # lambda_vol, distinct axes (log-det of within-class positions)
+  balance: 10.0                         # lambda_bal, margin-share band
+  balance_range: [0.08, 0.35]           # [kappa_min, kappa_max]
+  compactness: 0.0                      # lambda_cmp, entropy of the per-image margin shares
+  consensus_positions: 3.0              # lambda_agr, position correlation across the bases
+  consensus_codes: 2.0                  # consensus on the standardised content codes
+  consensus_evidence: 1.0               # consensus on the class-relative axis evidence
+  coherence: 3.0                        # lambda_coh, mapped tokens of a pole close to their mean
+  redundancy: 3.0                       # lambda_red, within-class R^2 of a code from the other codes
+  reconstruction: 1.0                   # decoded concept tokens
+  anchor: 1.0                           # lambda_anc, descriptor change predicts its edit parameter
+  anchor_invariance: 1.0                # other descriptors stay put under that edit
+  eta: 1.0                              # lambda_eta, hinge weight of the two caps below
+  descriptor_eta_cap: 0.2               # class-explained variance cap of the descriptors
+  residual_eta_cap: 0.05                # class-explained variance cap of the residual tokens
+  cross_correlation: 1.0                # squared cross-correlation between codes
+  profile_diversity: 1.0                # distinct class profiles across axes
+  support: 1.0                          # membership rows keep >= min_support effective concepts
+  min_support: 3.0
+  overlap: 0.5                          # shared membership between codes
+  projection_sparsity: 0.01             # norm of the code projections
+  prototype: 0.1                        # prototype clustering and spread
+  prototype_separation: 0.1             # axis prototypes: margin to other classes

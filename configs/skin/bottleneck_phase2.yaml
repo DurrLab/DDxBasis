@@ -1,0 +1,41 @@
+dataset: skin
+data_root: data/skin
+encoder_weights: weights/dinov3_vitb16_pretrain_lvd1689m-73cec8be.pth
+encoder_repo: null        # local clone of facebookresearch/dinov3, null = installed dinov3 package
+seed: 42
+
+model:
+  slots: 12               # M concepts per layer
+  dim: 128                # d, concept token width
+  presences: 1            # G presences per concept (0 = phase 1, linear per-layer heads)
+
+train:
+  epochs: 30
+  steps_per_epoch: 0      # 0 = one full pass over the training set
+  batch_size: 32
+  lr: 4.0e-4
+  weight_decay: 1.0e-4
+  grad_clip: 1.0
+  num_workers: 6          # part of the random stream (augmentations are seeded per worker)
+  val_every: 2            # epochs between validation scores (0 = never)
+
+loss:
+  reconstruction: 3.0     # broadcast decoder, MSE to the token content
+  diversity: 0.1          # token cosine^2 within an image + mass correlation^2 across the batch
+  entropy_floor: 1.0      # hinge on the per-image effective number of concepts
+  entropy_floor_k: 3
+  usage: 0.05             # entropy of the batch-mean masses (maximised)
+  mass_variance: 0.1      # floor on each concept's mass coefficient of variation
+  mass_variance_gamma: 0.5
+  consistency: 1.0        # assignment consistency with a flipped / rotated view
+  positive_weight: false  # multi-label only: BCE positive weight sqrt(neg / pos), clipped to [1, 10]
+
+presence:
+  class_lr: 0.01          # learning rate of the non-negative class weights W and class biases b
+  class_l1: 0.01          # l1 penalty on W
+  class_entropy: 0.1      # class-entropy hinge (each concept serves at least ~2 classes)
+  presence_rate: 0.0      # hinge keeping each presence on for a fraction of the batch in the range
+  presence_rate_range: [0.1, 0.9]
+
+init_from: outputs/{dataset}/bottleneck_phase1_seed{seed}.pt
+out: outputs/{dataset}/bottleneck_seed{seed}.pt
