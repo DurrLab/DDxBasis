@@ -182,6 +182,47 @@
     </figcaption>
   </figure>
 
+  <h3 class="center" id="encoders">Generalization to other foundation encoders</h3>
+  <p class="narrow">
+    We replace the frozen DINOv3-B/16 with three other frozen foundation encoders and rerun the full pipeline with all other settings unchanged.
+    DINOv2-B/14 is a self-supervised vision transformer, SAM2 Hiera-B+ is the image encoder of the SAM2 segmentation model, and MedSigLIP is a medical vision–language encoder that reads 448 px images.
+  </p>
+  <ul class="narrow takeaways">
+    <li>With every encoder on every dataset, the logit sum over layers beats the best single layer by up to <b>6.1</b> points, with one tie (SAM2 on PBC).</li>
+    <li>It lies <b>1.8 to 29.9</b> points above the last-layer linear probe, so the spread between the four encoders shrinks from <b>9.0–27.3</b> points to <b>0.4–8.2</b> points.</li>
+    <li>MedSigLIP gives the best last-layer probe on every dataset, yet DINOv3 gives the best logit sum on skin, OBM and BMC. MedSigLIP leads on chest (<b>82.5</b>), where it reads images at twice the resolution of DINOv3.</li>
+  </ul>
+  <div class="table-wrap">
+  <table class="results">
+    <thead>
+      <tr><th>Readout</th><th>Skin</th><th>PBC</th><th>OBM</th><th>BMC</th><th>Chest</th></tr>
+    </thead>
+    <tbody>
+      <tr class="group"><td colspan="6">DINOv3-B/16 (main paper)</td></tr>
+      <tr><td>Linear probe</td><td>71.1<s>±0.2</s></td><td>96.6<s>±0.1</s></td><td>62.5<s>±0.3</s></td><td>59.4<s>±0.2</s></td><td>75.2<s>±0.0</s></td></tr>
+      <tr><td>Best layer</td><td>80.0<s>±0.2</s></td><td>99.0<s>±0.1</s></td><td>73.3<s>±0.3</s></td><td>74.7<s>±0.4</s></td><td>80.2<s>±0.2</s></td></tr>
+      <tr class="sumrow"><td>Logit sum</td><td><b>86.1</b><s>±0.2</s></td><td><b>99.4</b><s>±0.0</s></td><td><b>78.6</b><s>±0.3</s></td><td><b>80.6</b><s>±0.3</s></td><td><u>81.3</u><s>±0.0</s></td></tr>
+      <tr class="group"><td colspan="6">DINOv2-B/14</td></tr>
+      <tr><td>Linear probe</td><td>69.8<s>±0.4</s></td><td>96.8<s>±0.2</s></td><td>58.4<s>±1.4</s></td><td>62.1<s>±0.4</s></td><td>75.2<s>±0.2</s></td></tr>
+      <tr><td>Best layer</td><td>79.9<s>±0.3</s></td><td>98.8<s>±0.0</s></td><td>68.2<s>±1.2</s></td><td>77.6<s>±0.2</s></td><td>79.7<s>±0.6</s></td></tr>
+      <tr class="sumrow"><td>Logit sum</td><td><u>84.5</u><s>±0.3</s></td><td><u>99.3</u><s>±0.2</s></td><td>72.6<s>±0.6</s></td><td>80.0<s>±0.4</s></td><td>80.9<s>±0.4</s></td></tr>
+      <tr class="group"><td colspan="6">SAM2 Hiera-B+</td></tr>
+      <tr><td>Linear probe</td><td>50.2<s>±0.6</s></td><td>88.6<s>±0.4</s></td><td>56.7<s>±0.3</s></td><td>48.4<s>±0.7</s></td><td>69.9<s>±0.2</s></td></tr>
+      <tr><td>Best layer</td><td>75.9<s>±0.4</s></td><td>99.0<s>±0.1</s></td><td>66.8<s>±0.8</s></td><td>73.8<s>±0.6</s></td><td>78.3<s>±0.4</s></td></tr>
+      <tr class="sumrow"><td>Logit sum</td><td>80.1<s>±0.4</s></td><td>99.0<s>±0.1</s></td><td>70.4<s>±0.4</s></td><td>76.4<s>±0.2</s></td><td>78.7<s>±0.2</s></td></tr>
+      <tr class="group"><td colspan="6">MedSigLIP</td></tr>
+      <tr><td>Linear probe</td><td>77.5<s>±0.2</s></td><td>97.6<s>±0.2</s></td><td>69.6<s>±0.5</s></td><td>68.1<s>±0.4</s></td><td>80.5<s>±0.2</s></td></tr>
+      <tr><td>Best layer</td><td>78.5<s>±0.3</s></td><td><u>99.3</u><s>±0.1</s></td><td>72.4<s>±0.4</s></td><td>76.2<s>±0.4</s></td><td>80.6<s>±0.1</s></td></tr>
+      <tr class="sumrow"><td>Logit sum</td><td>83.4<s>±0.2</s></td><td><b>99.4</b><s>±0.1</s></td><td><u>77.4</u><s>±0.5</s></td><td><u>80.3</u><s>±0.2</s></td><td><b>82.5</b><s>±0.2</s></td></tr>
+      <tr class="sota"><td><i>Domain SOTA (own protocols)</i></td><td>85.3–87.5</td><td>98.9–99.0</td><td>—</td><td>71.4–75.7</td><td>82.3–84.4</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="narrow note small">
+    Linear probe reads the last layer, Best layer is the single layer chosen on validation, and Logit sum adds the evidence of all read layers (our model).
+    Test balanced accuracy (macro AUROC for chest), mean ± s.d. over 3 seeds. Best in bold, second underlined across all encoders.
+  </p>
+
   <h3 class="center">Maturation axes learned without ordered stage labels</h3>
   <figure>
     <a href="static/images/fig_maturation_axes.png" target="_blank" rel="noopener">

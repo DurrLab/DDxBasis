@@ -119,3 +119,9 @@ footer { border-top: 1px solid var(--line); margin-top: 32px; padding: 20px 0; c
   .title { font-size: 1.6em; }
   .cards, .two-col { grid-template-columns: 1fr; }
 }
+
+/* encoder generalization */
+.takeaways { padding-left: 1.2em; }
+.takeaways li { margin: 0.4em 0; }
+.takeaways li b { color: var(--accent); }
+.results tr.sumrow td { background: var(--accent-soft); }
