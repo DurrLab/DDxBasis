@@ -125,6 +125,11 @@ export_checkpoint.py release export (.pt or Hugging Face folder)
 notebooks/           inference demo
 ```
 
+## Acknowledgements
+
+This work was supported by the Gates Foundation [INV-077759 and INV-095603]. The conclusions and opinions
+expressed in this work are those of the authors alone and shall not be attributed to the Foundation.
+
 ## Citation
 
 ```bibtex
